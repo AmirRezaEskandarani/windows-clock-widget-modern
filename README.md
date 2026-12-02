@@ -1,64 +1,111 @@
-# Windows 11 Analog Clock Widgets
+<div align="center">
 
-Lightweight, high-DPI floating analog clock desktop widgets for Windows 11 built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparent desktop host.
+# 🕰️ Windows 11 Analog Clock Widgets
+
+**Lightweight, high-DPI floating analog clock desktop widgets for Windows 11**  
+Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparent DWM host.
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](https://github.com/AmirRezaEskandarani/windows-clock-widget-modern)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![WebView2](https://img.shields.io/badge/Renderer-Edge%20WebView2-0078D7?style=flat-square)](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
-## Features
+## ✨ Highlights
 
-- **8 Built-in Clock Themes:**
-  1. **Glassmorphism** — Frosted translucent glass with diagonal specular sheen and glowing second hand
-  2. **Modern Neon** — Electric gradient outer ring with multi-layer neon halo and digital date pill
-  3. **Swiss Minimalist Light** — Ceramic matte white dial with precision 60-tick markings and lollipop second hand
-  4. **Titanium Chronograph** — Brushed `conic-gradient` metallic bezel, sunray dial, and 6 o'clock seconds subdial
-  5. **Pastel Claymorphism** — Soft round 3D claymorphic dial with multi-layer `inset` lighting
-  6. **Classic Luxury Gold** — Matte charcoal dial with brushed-gold bezel and warm-orange second hand
-  7. **Retro Pilot** — Aviator dial with 12 o'clock triangle marker and bold `3 / 6 / 9` numerals
-  8. **Minimal Frosted White** — Clean frosted-white glass dial designed for light wallpapers
-- **Customizable Colors:** 8 Accent Color presets and 11 Background Color presets with automatic light/dark ink contrast.
-- **Multi-Clock & Per-Clock Time Zones:** Spawn multiple independent clock widgets simultaneously, each with its own IANA time zone (e.g., `Asia/Tehran`, `Europe/London`, `America/New_York`, `Asia/Tokyo`) and optional city label.
-- **Low Resource Usage:**
+- **True Floating Desktop Widgets** — Frameless, DWM-transparent windows (`DwmExtendFrameIntoClientArea`) with zero titlebars or taskbar clutter.
+- **8 Handcrafted Vector Themes** — Switch themes per clock in real time from the modern dark right-click menu.
+- **Multi-Clock & Independent Time Zones** — Run as many clocks as you want simultaneously, each with its own IANA time zone (e.g., `Asia/Tehran`, `Europe/London`, `America/New_York`, `Asia/Tokyo`).
+- **Custom Dial Labels** — Display either the time zone name or a custom name in the center of the dial in **Subtle** (faint) or **Bold** (pill badge) style.
+- **Custom Colors with Auto-Contrast** — 8 Accent Colors + 11 Background Colors with automatic light/dark ink adaptation.
+- **Low Resource Footprint:**
   - Single shared WebView2 renderer process (`--renderer-process-limit=1`)
   - Cached `Intl.DateTimeFormat` and SVG DOM references (zero per-frame allocations)
-  - Optional 1 Hz tick mode (disable *Smooth Second Hand* for ultra-low CPU)
-- **Desktop Integration:**
-  - Frameless DWM-transparent floating windows (`DwmExtendFrameIntoClientArea`)
-  - Real-time screen-edge clamping (multi-monitor & PerMonitorV2 DPI aware)
-  - Persistent settings in `%AppData%\ModernClockWidget\settings.json`
-  - System Tray icon & optional *Run at Windows Startup*
+  - Optional **1 Hz tick mode** (turn off *Smooth Second Hand* for minimal CPU usage)
+- **Smart Screen Bounds & Persistence** — Multi-monitor and `PerMonitorV2` DPI aware; settings persist automatically in `%AppData%\ModernClockWidget\settings.json`.
 
 ---
 
-## Project Structure
+## 🎨 Built-in Themes
+
+| # | Theme | Style & Visual Character |
+|:-:|:---|:---|
+| 1 | **Glassmorphism** | Frosted translucent glass with diagonal specular sheen and glowing second hand |
+| 2 | **Modern Neon** | Electric gradient outer ring, multi-layer neon halo, and glowing date pill |
+| 3 | **Swiss Minimalist Light** | Ceramic matte white dial with 60 precision ticks and iconic lollipop second hand |
+| 4 | **Titanium Chronograph** | Brushed `conic-gradient` metallic bezel, sunray dial, and 6 o'clock seconds subdial |
+| 5 | **Pastel Claymorphism** | Soft round 3D claymorphic dial with multi-layer `inset` shadows |
+| 6 | **Classic Luxury Gold** | Matte charcoal dial with brushed-gold bezel and warm-orange second hand |
+| 7 | **Retro Pilot** | Aviator dial with 12 o'clock triangle marker and bold `3 / 6 / 9` numerals |
+| 8 | **Minimal Frosted White** | Clean frosted-white glass dial tailored for light wallpapers |
+
+---
+
+## 🖱️ Controls & Customization
+
+| Action | Result |
+|:---|:---|
+| **Left-Click & Drag** | Move any clock anywhere on screen (automatically clamped inside monitor bounds) |
+| **Right-Click on Clock** | Open modern dark menu: Theme, Accent Color, Background Color, Time Zone, Label, Size (`160–340 px`), Opacity, Date, Smooth Seconds, Always on Top, Lock Position, Add/Remove Clock |
+| **System Tray Icon** | Add new clocks, bring all clocks to front, toggle *Run at Windows Startup*, or exit |
+
+---
+
+## 🚀 Quick Start
+
+### Option 1: Run Desktop Widget (`.exe`)
+1. Download `ModernClockWidget.exe` from **Releases** (or build it below).
+2. Double-click `ModernClockWidget.exe` — the floating widget appears on your desktop.
+3. Right-click the clock to customize it or enable **Run at Windows Startup**.
+
+### Option 2: Preview Directly in Browser
+Open `index.html` in Microsoft Edge or Google Chrome for an instant browser canvas preview.  
+*(For a Persian RTL setup guide, open `guide.html`.)*
+
+---
+
+## 🛠️ Build from Source
+
+**Prerequisites:**
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Microsoft Edge WebView2 Runtime (pre-installed on Windows 11)
+
+```powershell
+git clone https://github.com/AmirRezaEskandarani/windows-clock-widget-modern.git
+cd windows-clock-widget-modern
+
+# Build Release
+dotnet build -c Release
+
+# Publish single-file executable
+dotnet publish -c Release -r win-x64 --no-self-contained -o publish
+```
+
+The single-file executable will be generated at `publish\ModernClockWidget.exe`.
+
+---
+
+## 📁 Project Structure
 
 ```text
-windows clock widget modern/
+windows-clock-widget-modern/
 ├── index.html                  # Widget & browser canvas entry point
 ├── styles.css                  # All 8 clock themes & responsive styling
 ├── app.js                      # Clock rendering, time zones, drag & context menu
-├── guide.html                  # Persian (RTL) usage & setup guide
+├── guide.html                  # Persian (RTL) interactive setup guide
 ├── fonts/
-│   └── Vazirmatn.woff2         # Offline Persian font for guide.html
-├── Program.cs                  # .NET 8 WinForms + DWM-transparent WebView2 desktop host
+│   └── Vazirmatn.woff2         # Offline font for guide.html
+├── Program.cs                  # .NET 8 WinForms + DWM-transparent WebView2 host
 ├── ModernClockWidget.csproj    # Single-file .NET 8 project configuration
+├── LICENSE                     # MIT License
 └── .gitignore
 ```
 
 ---
 
-## Running & Building
+## 📄 License
 
-### 1. Run Directly in Browser
-Open `index.html` in Microsoft Edge or Google Chrome to preview and customize clocks in-browser.
-
-### 2. Build & Publish Single-File Desktop Widget (`.exe`)
-Requires **.NET 8 SDK** and **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 11):
-
-```powershell
-dotnet build -c Release
-dotnet publish -c Release -r win-x64 --no-self-contained -o publish
-```
-
-Run `publish\ModernClockWidget.exe`, then **right-click** any clock to customize its theme, colors, time zone, label, size, opacity, or add more clocks.
-
-For a Persian interactive setup guide, open `guide.html`.
+This project is licensed under the [MIT License](LICENSE).
