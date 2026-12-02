@@ -222,8 +222,22 @@ internal sealed class DesktopWidgetManager
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
     [DllImport("user32.dll")]
-    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out int pvAttribute, int cbAttribute);
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowVisible(IntPtr hWnd);
@@ -284,42 +298,83 @@ internal sealed class DesktopWidgetManager
     private void EnsureAboveDesktop()
     {
         const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
-        const uint gwHwndPrev = 3;
+        bool desktopActive = IsDesktopShowing();
 
         foreach (var form in _forms)
         {
             if (form.IsDisposed || !form.IsHandleCreated) continue;
 
-            if (form.WindowState == FormWindowState.Minimized || !IsWindowVisible(form.Handle))
+            if (IsIconic(form.Handle) || form.WindowState == FormWindowState.Minimized || !IsWindowVisible(form.Handle))
             {
+                ShowWindow(form.Handle, 9); // SW_RESTORE
                 ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
             }
 
-            // Walk Z-order upwards from the widget; if Progman/WorkerW is above it, Show Desktop covered it.
-            bool coveredByDesktop = false;
-            var prev = GetWindow(form.Handle, gwHwndPrev);
-            var sb = new StringBuilder(64);
-            int guard = 0;
-            while (prev != IntPtr.Zero && guard++ < 64)
+            if (form.Config.AlwaysOnTop)
             {
-                if (IsWindowVisible(prev) && GetClassName(prev, sb, sb.Capacity) > 0)
-                {
-                    string cls = sb.ToString();
-                    if (cls is "Progman" or "WorkerW")
-                    {
-                        coveredByDesktop = true;
-                        break;
-                    }
-                }
-                prev = GetWindow(prev, gwHwndPrev);
+                SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, flags); // HWND_TOPMOST
             }
-
-            if (coveredByDesktop || form.Config.AlwaysOnTop)
+            else if (desktopActive)
             {
-                var zOrder = form.Config.AlwaysOnTop ? new IntPtr(-1) : IntPtr.Zero;
-                SetWindowPos(form.Handle, zOrder, 0, 0, 0, 0, flags);
+                // Temporarily keep widget above desktop wallpaper while Show Desktop is active.
+                SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, flags); // HWND_TOPMOST
+            }
+            else
+            {
+                // Drop below normal app windows when any app is open/active.
+                SetWindowPos(form.Handle, new IntPtr(-2), 0, 0, 0, 0, flags); // HWND_NOTOPMOST
             }
         }
+    }
+
+    private bool IsDesktopShowing()
+    {
+        var fg = GetForegroundWindow();
+        if (fg != IntPtr.Zero)
+        {
+            var sb = new StringBuilder(64);
+            if (GetClassName(fg, sb, sb.Capacity) > 0)
+            {
+                string fgClass = sb.ToString();
+                if (fgClass is "Progman" or "WorkerW")
+                {
+                    return true;
+                }
+            }
+        }
+
+        // Check if any normal, non-minimized, non-cloaked app window is currently visible.
+        bool anyAppVisible = false;
+        var ourHandles = _forms.Select(f => f.IsHandleCreated ? f.Handle : IntPtr.Zero).ToHashSet();
+
+        EnumWindows((hWnd, _) =>
+        {
+            if (ourHandles.Contains(hWnd)) return true;
+            if (!IsWindowVisible(hWnd) || IsIconic(hWnd)) return true;
+
+            long exStyle = GetWindowLongPtr(hWnd, -20).ToInt64(); // GWL_EXSTYLE
+            if ((exStyle & 0x00000080L) != 0) return true; // skip WS_EX_TOOLWINDOW
+
+            if (DwmGetWindowAttribute(hWnd, 14 /* DWMWA_CLOAKED */, out int cloaked, sizeof(int)) == 0 && cloaked != 0)
+            {
+                return true;
+            }
+
+            var sb = new StringBuilder(64);
+            if (GetClassName(hWnd, sb, sb.Capacity) > 0)
+            {
+                string cls = sb.ToString();
+                if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow")
+                {
+                    return true;
+                }
+            }
+
+            anyAppVisible = true;
+            return false; // stop enumerating early
+        }, IntPtr.Zero);
+
+        return !anyAppVisible;
     }
 
     /// <summary>
@@ -578,12 +633,6 @@ internal sealed class ClockWidgetForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        // Set Progman (Desktop) as owner so Windows Win+D / Show Desktop does not minimize the widget.
-        var progman = FindWindow("Progman", null);
-        if (progman != IntPtr.Zero)
-        {
-            SetWindowLongPtr(Handle, -8, progman); // GWLP_HWNDPARENT
-        }
         var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
         DwmExtendFrameIntoClientArea(Handle, ref margins);
     }
