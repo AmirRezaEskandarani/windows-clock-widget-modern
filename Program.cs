@@ -257,17 +257,27 @@ internal sealed class DesktopWidgetManager
     /// </summary>
     private void InstallDesktopPinHook()
     {
-        _fgDelegate = OnForegroundChanged;
-        _fgHook = SetWinEventHook(0x0003, 0x0003, IntPtr.Zero, _fgDelegate, 0, 0, 0);
+        _fgDelegate = OnWinEvent;
+        // Listen to foreground changes (0x0003) and minimize-start events (0x0016).
+        _fgHook = SetWinEventHook(0x0003, 0x0016, IntPtr.Zero, _fgDelegate, 0, 0, 0);
     }
 
-    private void OnForegroundChanged(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+    private void OnWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
     {
-        if (hwnd == IntPtr.Zero) return;
-        var sb = new StringBuilder(64);
-        if (GetClassName(hwnd, sb, sb.Capacity) == 0) return;
-        string cls = sb.ToString();
-        if (cls is "Progman" or "WorkerW")
+        if (eventType is not (0x0003 or 0x0016)) return;
+
+        bool shouldRaise = eventType == 0x0016;
+        if (!shouldRaise && hwnd != IntPtr.Zero)
+        {
+            var sb = new StringBuilder(64);
+            if (GetClassName(hwnd, sb, sb.Capacity) > 0)
+            {
+                string cls = sb.ToString();
+                shouldRaise = cls is "Progman" or "WorkerW";
+            }
+        }
+
+        if (shouldRaise)
         {
             const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
             foreach (var form in _forms)
@@ -455,6 +465,12 @@ internal sealed class ClockWidgetForm : Form
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct Margins
     {
@@ -531,6 +547,12 @@ internal sealed class ClockWidgetForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        // Set Progman (Desktop) as owner so Windows Win+D / Show Desktop does not minimize the widget.
+        var progman = FindWindow("Progman", null);
+        if (progman != IntPtr.Zero)
+        {
+            SetWindowLongPtr(Handle, -8, progman); // GWLP_HWNDPARENT
+        }
         var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
         DwmExtendFrameIntoClientArea(Handle, ref margins);
     }
