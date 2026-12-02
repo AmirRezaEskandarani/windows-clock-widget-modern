@@ -35,10 +35,7 @@ body.widget-mode .clock-widget {
   top: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 0 !important;
-}
-body.widget-mode .dial {
-  box-shadow: none !important;
+  padding: 6% !important;
 }
 
 .hint-bar {
