@@ -9,6 +9,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>ModernClockWidget-Setup</AssemblyName>
     <RootNamespace>ModernClockWidgetSetup</RootNamespace>
+    <ApplicationIcon>..\assets\app.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
