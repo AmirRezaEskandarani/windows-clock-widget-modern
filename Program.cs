@@ -850,6 +850,9 @@ internal sealed class ClockWidgetForm : Form
         menu.Show(Cursor.Position);
     }
 
+    /// <summary>
+    /// Opens the project's GitHub repository in the default browser.
+    /// </summary>
     private static void OpenGitHubPage()
     {
         try

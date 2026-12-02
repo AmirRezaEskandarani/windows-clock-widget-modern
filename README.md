@@ -29,7 +29,7 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
   - Single shared WebView2 renderer process (`--renderer-process-limit=1`)
   - Cached `Intl.DateTimeFormat` and SVG DOM references (zero per-frame allocations)
   - Optional **1 Hz tick mode** (turn off *Smooth Second Hand* for minimal CPU usage)
-- **Smart Screen Bounds & Persistence** — Multi-monitor and `PerMonitorV2` DPI aware; settings persist automatically in `%AppData%\ModernClockWidget\settings.json`.
+- **Smart Screen Bounds, Win+D Persistence & Settings** — Multi-monitor and `PerMonitorV2` DPI aware; stays visible on the desktop when pressing `Win + D` (Show Desktop), and saves settings automatically in `%AppData%\ModernClockWidget\settings.json`.
 
 ---
 
@@ -53,7 +53,7 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
 | Action | Result |
 |:---|:---|
 | **Left-Click & Drag** | Move any clock anywhere on screen (automatically clamped inside monitor bounds) |
-| **Right-Click on Clock** | Open modern dark menu: Theme, Accent Color, Background Color, Time Zone, Label, Size (`160–340 px`), Opacity, Date, Smooth Seconds, Always on Top, Lock Position, Add/Remove Clock |
+| **Right-Click on Clock** | Open modern dark menu: Theme, Accent Color, Background Color, Time Zone, Label, Size (`160–340 px`), Opacity, Date, Smooth Seconds, Always on Top, Lock Position, Add/Remove Clock, About (GitHub) |
 | **System Tray Icon** | Add new clocks, bring all clocks to front, toggle *Run at Windows Startup*, or exit |
 
 ---
@@ -105,6 +105,7 @@ windows-clock-widget-modern/
 │   └── workflows/
 │       └── release.yml                 # Automated GitHub Actions build & release
 ├── assets/
+│   ├── app.ico                         # Multi-resolution application icon
 │   └── themes-preview.webp             # 8-theme visual showcase
 ├── fonts/
 │   └── Vazirmatn.woff2                 # Offline font for guide.html
