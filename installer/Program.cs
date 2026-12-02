@@ -355,7 +355,7 @@ internal sealed class SetupForm : Form
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
         using var bg = new SolidBrush(Color.FromArgb(15, 23, 42));
-        using var ring = new Pen(Color.FromArgb(56, 189, 248), 2.5f);
+        using var ring = new Pen(Color.FromArgb(34, 197, 94), 2.5f);
         g.FillEllipse(bg, 2, 2, 28, 28);
         g.DrawEllipse(ring, 2, 2, 28, 28);
         using var hand = new Pen(Color.White, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };

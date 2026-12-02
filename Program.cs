@@ -433,7 +433,7 @@ internal sealed class DesktopWidgetManager
         g.Clear(Color.Transparent);
 
         using var bgBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
-        using var ringPen = new Pen(Color.FromArgb(56, 189, 248), 2.5f);
+        using var ringPen = new Pen(Color.FromArgb(34, 197, 94), 2.5f);
         g.FillEllipse(bgBrush, 2, 2, 28, 28);
         g.DrawEllipse(ringPen, 2, 2, 28, 28);
 
