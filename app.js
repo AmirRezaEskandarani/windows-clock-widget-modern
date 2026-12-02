@@ -1,3 +1,8 @@
+/**
+ * Windows 11 Analog Clock Widgets - Client Renderer & Controller
+ * Supports 8 vector SVG themes, per-clock IANA time zones, custom labels,
+ * cached Intl formatters / DOM refs, and dual mode (browser canvas or WebView2 widget).
+ */
 (() => {
   'use strict';
 

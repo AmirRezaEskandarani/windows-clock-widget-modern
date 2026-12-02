@@ -11,6 +11,9 @@ using Microsoft.Win32;
 
 namespace ModernClockWidget;
 
+/// <summary>
+/// Application entry point with single-instance enforcement.
+/// </summary>
 internal static class Program
 {
     [DllImport("user32.dll")]
@@ -55,6 +58,9 @@ internal static class Program
 
 public sealed record ColorOption(string Name, string Hex);
 
+/// <summary>
+/// Serializable configuration for an individual clock widget instance.
+/// </summary>
 public sealed class WidgetClockConfig
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
@@ -121,11 +127,17 @@ public sealed class WidgetClockConfig
     ];
 }
 
+/// <summary>
+/// Root settings container persisted to %AppData%\ModernClockWidget\settings.json.
+/// </summary>
 public sealed class WidgetAppSettings
 {
     public List<WidgetClockConfig> Clocks { get; set; } = [];
 }
 
+/// <summary>
+/// Handles atomic settings persistence and Windows Startup registry registration.
+/// </summary>
 internal static class WidgetSettingsStore
 {
     private const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
@@ -203,6 +215,10 @@ internal static class WidgetSettingsStore
     }
 }
 
+/// <summary>
+/// Coordinates all active clock widget windows, the shared WebView2 environment,
+/// the system tray icon, and the Show Desktop Z-order guard.
+/// </summary>
 internal sealed class DesktopWidgetManager
 {
     private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
@@ -543,6 +559,9 @@ internal sealed class DesktopWidgetManager
     }
 }
 
+/// <summary>
+/// Frameless, DWM-transparent WinForms window hosting a single WebView2 clock instance.
+/// </summary>
 internal sealed class ClockWidgetForm : Form
 {
     [DllImport("dwmapi.dll")]
@@ -1033,6 +1052,9 @@ internal sealed class ClockWidgetForm : Form
     }
 }
 
+/// <summary>
+/// Custom dark-themed renderer for the WinForms right-click context menu.
+/// </summary>
 internal sealed class ModernDarkMenuRenderer : ToolStripProfessionalRenderer
 {
     public ModernDarkMenuRenderer() : base(new ModernDarkColorTable())
@@ -1072,6 +1094,9 @@ internal sealed class ModernDarkMenuRenderer : ToolStripProfessionalRenderer
     }
 }
 
+/// <summary>
+/// Color table defining dark Windows 11 surfaces and hover states for <see cref="ModernDarkMenuRenderer"/>.
+/// </summary>
 internal sealed class ModernDarkColorTable : ProfessionalColorTable
 {
     private static readonly Color Bg = Color.FromArgb(28, 28, 34);
