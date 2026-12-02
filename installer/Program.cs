@@ -249,8 +249,9 @@ internal sealed class SetupForm : Form
             _progress.Value = 15;
             foreach (var p in Process.GetProcessesByName("ModernClockWidget"))
             {
-                try { p.Kill(true); p.WaitForExit(1500); } catch { }
+                try { p.Kill(true); p.WaitForExit(2000); } catch { }
             }
+            Thread.Sleep(250);
 
             _statusLabel.Text = "Extracting application files...";
             _progress.Value = 45;
