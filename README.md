@@ -10,6 +10,10 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
 [![WebView2](https://img.shields.io/badge/Renderer-Edge%20WebView2-0078D7?style=flat-square)](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
 
+<br /><br />
+
+![Windows 11 Analog Clock Themes](assets/themes-preview.png)
+
 </div>
 
 ---
@@ -92,6 +96,8 @@ The single-file executable will be generated at `publish\ModernClockWidget.exe`.
 
 ```text
 windows-clock-widget-modern/
+├── assets/
+│   └── themes-preview.png      # 8-theme visual showcase
 ├── index.html                  # Widget & browser canvas entry point
 ├── styles.css                  # All 8 clock themes & responsive styling
 ├── app.js                      # Clock rendering, time zones, drag & context menu
