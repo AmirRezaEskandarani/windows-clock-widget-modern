@@ -11,7 +11,7 @@ namespace ModernClockWidgetSetup;
 internal static class Program
 {
     internal const string AppName = "Windows 11 Analog Clock Widgets";
-    internal const string AppVersion = "1.0.1";
+    internal const string AppVersion = "1.0.2";
     internal const string UninstallKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ModernClockWidget";
     internal const string RunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     internal const string StartupValueName = "ModernClockWidget";
