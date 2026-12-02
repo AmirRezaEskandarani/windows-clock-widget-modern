@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>ModernClockWidget-Setup</AssemblyName>
+    <RootNamespace>ModernClockWidgetSetup</RootNamespace>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\publish\ModernClockWidget.exe" LogicalName="ModernClockWidgetSetup.ModernClockWidget.exe" />
+    <EmbeddedResource Include="..\guide.html" LogicalName="ModernClockWidgetSetup.guide.html" />
+    <EmbeddedResource Include="..\fonts\Vazirmatn.woff2" LogicalName="ModernClockWidgetSetup.Vazirmatn.woff2" />
+  </ItemGroup>
+
+</Project>
