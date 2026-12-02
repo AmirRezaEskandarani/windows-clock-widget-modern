@@ -222,6 +222,12 @@ internal sealed class DesktopWidgetManager
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
     public ApplicationContext Context { get; } = new();
     private readonly WidgetAppSettings _settings;
     private readonly List<ClockWidgetForm> _forms = [];
@@ -231,6 +237,7 @@ internal sealed class DesktopWidgetManager
     private string? _wwwDir;
     private IntPtr _fgHook;
     private WinEventDelegate? _fgDelegate;
+    private System.Windows.Forms.Timer? _desktopGuardTimer;
 
     public int ClockCount => _forms.Count;
 
@@ -258,35 +265,57 @@ internal sealed class DesktopWidgetManager
     private void InstallDesktopPinHook()
     {
         _fgDelegate = OnWinEvent;
-        // Listen to foreground changes (0x0003) and minimize-start events (0x0016).
         _fgHook = SetWinEventHook(0x0003, 0x0016, IntPtr.Zero, _fgDelegate, 0, 0, 0);
+
+        // Lightweight guard timer: if Show Desktop raises Progman/WorkerW above a clock, restore it above the desktop.
+        _desktopGuardTimer = new System.Windows.Forms.Timer { Interval = 200 };
+        _desktopGuardTimer.Tick += (_, _) => EnsureAboveDesktop();
+        _desktopGuardTimer.Start();
     }
 
     private void OnWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
     {
-        if (eventType is not (0x0003 or 0x0016)) return;
-
-        bool shouldRaise = eventType == 0x0016;
-        if (!shouldRaise && hwnd != IntPtr.Zero)
+        if (eventType is 0x0003 or 0x0016)
         {
-            var sb = new StringBuilder(64);
-            if (GetClassName(hwnd, sb, sb.Capacity) > 0)
-            {
-                string cls = sb.ToString();
-                shouldRaise = cls is "Progman" or "WorkerW";
-            }
+            EnsureAboveDesktop();
         }
+    }
 
-        if (shouldRaise)
+    private void EnsureAboveDesktop()
+    {
+        const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+        const uint gwHwndPrev = 3;
+
+        foreach (var form in _forms)
         {
-            const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
-            foreach (var form in _forms)
+            if (form.IsDisposed || !form.IsHandleCreated) continue;
+
+            if (form.WindowState == FormWindowState.Minimized || !IsWindowVisible(form.Handle))
             {
-                if (form.IsDisposed || !form.IsHandleCreated) continue;
-                if (form.WindowState == FormWindowState.Minimized)
+                ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
+            }
+
+            // Walk Z-order upwards from the widget; if Progman/WorkerW is above it, Show Desktop covered it.
+            bool coveredByDesktop = false;
+            var prev = GetWindow(form.Handle, gwHwndPrev);
+            var sb = new StringBuilder(64);
+            int guard = 0;
+            while (prev != IntPtr.Zero && guard++ < 64)
+            {
+                if (IsWindowVisible(prev) && GetClassName(prev, sb, sb.Capacity) > 0)
                 {
-                    ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
+                    string cls = sb.ToString();
+                    if (cls is "Progman" or "WorkerW")
+                    {
+                        coveredByDesktop = true;
+                        break;
+                    }
                 }
+                prev = GetWindow(prev, gwHwndPrev);
+            }
+
+            if (coveredByDesktop || form.Config.AlwaysOnTop)
+            {
                 var zOrder = form.Config.AlwaysOnTop ? new IntPtr(-1) : IntPtr.Zero;
                 SetWindowPos(form.Handle, zOrder, 0, 0, 0, 0, flags);
             }
@@ -348,6 +377,8 @@ internal sealed class DesktopWidgetManager
     public void ExitAll()
     {
         Save();
+        _desktopGuardTimer?.Stop();
+        _desktopGuardTimer?.Dispose();
         if (_fgHook != IntPtr.Zero)
         {
             UnhookWinEvent(_fgHook);
