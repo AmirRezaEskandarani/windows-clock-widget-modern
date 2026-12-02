@@ -5,6 +5,9 @@ using Microsoft.Win32;
 
 namespace ModernClockWidgetSetup;
 
+/// <summary>
+/// Entry point for the self-contained Windows Setup Wizard and Uninstaller.
+/// </summary>
 internal static class Program
 {
     internal const string AppName = "Windows 11 Analog Clock Widgets";
@@ -27,6 +30,9 @@ internal static class Program
         Application.Run(new SetupForm());
     }
 
+    /// <summary>
+    /// Removes installed files, shortcuts, startup entry, and Windows Uninstall registration.
+    /// </summary>
     private static void RunUninstall()
     {
         var confirm = MessageBox.Show(
@@ -91,6 +97,9 @@ internal static class Program
     }
 }
 
+/// <summary>
+/// Dark-themed Windows 11 installer wizard UI.
+/// </summary>
 internal sealed class SetupForm : Form
 {
     private readonly TextBox _pathBox;

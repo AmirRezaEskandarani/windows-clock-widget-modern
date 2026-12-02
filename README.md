@@ -60,12 +60,17 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
 
 ## 🚀 Quick Start
 
-### Option 1: Run Desktop Widget (`.exe`)
-1. Download `ModernClockWidget.exe` from **Releases** (or build it below).
-2. Double-click `ModernClockWidget.exe` — the floating widget appears on your desktop.
+### Option 1: Windows Setup Wizard (Recommended)
+1. Download `ModernClockWidget-Setup.exe` from **Releases**.
+2. Run the installer — choose your install path, Desktop/Start Menu shortcuts, and *Run at Windows Startup*.
+3. Uninstall anytime from **Windows Settings → Installed Apps** (`Uninstall.exe --uninstall`).
+
+### Option 2: Portable Single-File `.exe`
+1. Download `ModernClockWidget.exe` from **Releases** (or build from source below).
+2. Double-click `ModernClockWidget.exe` — the floating widget appears directly on your desktop.
 3. Right-click the clock to customize it or enable **Run at Windows Startup**.
 
-### Option 2: Preview Directly in Browser
+### Option 3: Preview Directly in Browser
 Open `index.html` in Microsoft Edge or Google Chrome for an instant browser canvas preview.  
 *(For a Persian RTL setup guide, open `guide.html`.)*
 
@@ -81,14 +86,14 @@ Open `index.html` in Microsoft Edge or Google Chrome for an instant browser canv
 git clone https://github.com/AmirRezaEskandarani/windows-clock-widget-modern.git
 cd windows-clock-widget-modern
 
-# Build Release
-dotnet build -c Release
+# 1. Build & publish the floating desktop widget
+dotnet publish ModernClockWidget.csproj -c Release -r win-x64 --no-self-contained -o publish
 
-# Publish single-file executable
-dotnet publish -c Release -r win-x64 --no-self-contained -o publish
+# 2. (Optional) Build the Windows Setup Wizard
+dotnet publish installer/ModernClockWidgetSetup.csproj -c Release -r win-x64 --no-self-contained -o publish
 ```
 
-The single-file executable will be generated at `publish\ModernClockWidget.exe`.
+The outputs will be generated at `publish\ModernClockWidget.exe` and `publish\ModernClockWidget-Setup.exe`.
 
 ---
 
@@ -96,17 +101,23 @@ The single-file executable will be generated at `publish\ModernClockWidget.exe`.
 
 ```text
 windows-clock-widget-modern/
+├── .github/
+│   └── workflows/
+│       └── release.yml                 # Automated GitHub Actions build & release
 ├── assets/
-│   └── themes-preview.png      # 8-theme visual showcase
-├── index.html                  # Widget & browser canvas entry point
-├── styles.css                  # All 8 clock themes & responsive styling
-├── app.js                      # Clock rendering, time zones, drag & context menu
-├── guide.html                  # Persian (RTL) interactive setup guide
+│   └── themes-preview.png              # 8-theme visual showcase
 ├── fonts/
-│   └── Vazirmatn.woff2         # Offline font for guide.html
-├── Program.cs                  # .NET 8 WinForms + DWM-transparent WebView2 host
-├── ModernClockWidget.csproj    # Single-file .NET 8 project configuration
-├── LICENSE                     # MIT License
+│   └── Vazirmatn.woff2                 # Offline font for guide.html
+├── installer/
+│   ├── ModernClockWidgetSetup.csproj   # Single-file Windows Setup Wizard project
+│   └── Program.cs                      # Installer UI, shortcuts & uninstaller
+├── index.html                          # Widget & browser canvas entry point
+├── styles.css                          # All 8 clock themes & responsive styling
+├── app.js                              # Clock rendering, time zones, drag & context menu
+├── guide.html                          # Persian (RTL) interactive setup guide
+├── Program.cs                          # .NET 8 WinForms + DWM-transparent WebView2 host
+├── ModernClockWidget.csproj            # Single-file .NET 8 project configuration
+├── LICENSE                             # MIT License
 └── .gitignore
 ```
 
