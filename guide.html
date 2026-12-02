@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راهنمای ویجت ساعت آنالوگ ویندوز ۱۱</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('fonts/Vazirmatn.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-base: #f0f4f9;
+      --card-bg: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --blue: #3b82f6;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --purple: #9333ea;
+      --purple-soft: #f3e8ff;
+      --cyan: #0891b2;
+      --cyan-soft: #cffafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --clay-shadow:
+        12px 18px 32px -6px rgba(148, 163, 184, 0.32),
+        -6px -6px 18px rgba(255, 255, 255, 0.96),
+        inset 2px 2px 3px rgba(255, 255, 255, 0.85),
+        inset -2px -2px 5px rgba(148, 163, 184, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 36px 18px 56px;
+      font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, #dbeafe 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, #f3e8ff 0%, transparent 34%),
+        radial-gradient(circle at 80% 85%, #dcfce7 0%, transparent 36%),
+        var(--bg-base);
+      color: var(--ink);
+      line-height: 1.85;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 26px 28px;
+      box-shadow: var(--clay-shadow);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35), inset 1px 1px 2px rgba(255,255,255,0.45);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    p { margin: 0 0 10px 0; color: #334155; font-size: 14.5px; }
+
+    /* Launch Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .step-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: inset 1px 1px 2px rgba(255,255,255,0.9);
+    }
+
+    .step-num {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .step-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #475569;
+    }
+
+    .code-wrap {
+      margin-top: 14px;
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .code-wrap code {
+      background: none;
+      color: #e2e8f0;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    code.inline {
+      direction: ltr;
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 1px 8px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Themes Strip */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .theme-pill {
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #f8fafc;
+    }
+
+    .theme-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+    }
+
+    .theme-pill strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .theme-pill span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .feat-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .feat-item strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .feat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .feat-item p {
+      margin: 0;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .tip-bar {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--green-soft);
+      color: #14532d;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero -->
+    <div class="card hero">
+      <div>
+        <div class="hero-badge">ویندوز ۱۱ • نسخه مدرن HTML / CSS / JS</div>
+        <h1>ویجت ساعت آنالوگ ویندوز ۱۱</h1>
+        <p class="subtitle">راهنمای سریع اجرا، نصب دسکتاپ و شخصی‌سازی ۵ تم اختصاصی</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="index.html">باز کردن ویجت ساعت</a>
+      </div>
+    </div>
+
+    <!-- How to Run -->
+    <div class="card">
+      <div class="section-head">
+        <div class="section-icon" style="background: var(--blue-soft); color: #1d4ed8;">۱</div>
+        <h2>روش‌های اجرا</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step-box">
+          <span class="step-num" style="background: var(--green-soft); color: var(--green);">پیشنهادی • فایل اجرایی</span>
+          <h3>اجرای برنامه مستقل (.exe)</h3>
+          <p>فایل <code class="inline">publish\ModernClockWidget.exe</code> را اجرا کنید تا بدون نوار مرورگر و با ذخیره خودکار تنظیمات باز شود.</p>
+        </div>
+
+        <div class="step-box">
+          <span class="step-num" style="background: var(--blue-soft); color: #1d4ed8;">مرورگر</span>
+          <h3>باز کردن مستقیم HTML</h3>
+          <p>روی فایل <code class="inline">index.html</code> دابل‌کلیک کنید تا بلافاصله در Edge یا Chrome اجرا شود.</p>
+        </div>
+
+        <div class="step-box">
+          <span class="step-num" style="background: var(--purple-soft); color: var(--purple);">استارتاپ ویندوز</span>
+          <h3>اجرای خودکار با ویندوز</h3>
+          <p>با <code class="inline">Win + R</code> پوشه <code class="inline">shell:startup</code> را باز کرده و Shortcut فایل <code class="inline">ModernClockWidget.exe</code> را داخلش بگذارید.</p>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <code id="edge-cmd">msedge --app="file:///D:/windows%20clock%20widget%20modern/index.html"</code>
+        <button class="copy-btn" type="button" onclick="copyCmd(this)">کپی دستور Edge App</button>
+      </div>
+    </div>
+
+    <!-- 5 Themes -->
+    <div class="card">
+      <div class="section-head">
+        <div class="section-icon" style="background: var(--purple-soft); color: var(--purple);">۲</div>
+        <h2>۵ تم طراحی‌شده</h2>
+      </div>
+
+      <div class="themes-grid">
+        <div class="theme-pill">
+          <div class="theme-dot" style="background: radial-gradient(circle at 30% 30%, #93c5fd, #1e293b); border: 2px solid #cbd5e1;"></div>
+          <strong>Glassmorphism</strong>
+          <span>شیشه‌ای مات و شفاف</span>
+        </div>
+        <div class="theme-pill">
+          <div class="theme-dot" style="background: #090d1a; border: 3px solid #a855f7; box-shadow: 0 0 12px rgba(56,189,248,0.65);"></div>
+          <strong>Modern Neon</strong>
+          <span>نئون درخشان آبی-بنفش</span>
+        </div>
+        <div class="theme-pill">
+          <div class="theme-dot" style="background: #ffffff; border: 2px solid #cbd5e1; box-shadow: inset 0 -4px 0 -1px #dc2626;"></div>
+          <strong>Swiss Light</strong>
+          <span>مینیمال سوئیسی روشن</span>
+        </div>
+        <div class="theme-pill">
+          <div class="theme-dot" style="background: #18181b; border: 3px solid #64748b;"></div>
+          <strong>Titanium Chrono</strong>
+          <span>کرونوگراف با ساب‌دایل</span>
+        </div>
+        <div class="theme-pill">
+          <div class="theme-dot" style="background: linear-gradient(145deg, #ffffff, #dbeafe); box-shadow: 4px 6px 12px rgba(148,163,184,0.45), inset 2px 2px 4px #fff;"></div>
+          <strong>Pastel Clay</strong>
+          <span>پاستلی گرد سه‌بعدی</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls & Features -->
+    <div class="card">
+      <div class="section-head">
+        <div class="section-icon" style="background: var(--cyan-soft); color: var(--cyan);">۳</div>
+        <h2>نحوه استفاده و منوی کلیک راست</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--blue);"></span>جابه‌جایی آزاد در کادر</strong>
+          <p>با کلیک چپ ساعت را به هر نقطه‌ای بکشید؛ به‌طور خودکار داخل کادر صفحه محدود می‌ماند.</p>
+        </div>
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--purple);"></span>تغییر رنگ عقربه و پس‌زمینه</strong>
+          <p>از منوی کلیک راست، <code class="inline">Accent Color</code> و <code class="inline">Background Color</code> را با کنتراست خودکار تغییر دهید.</p>
+        </div>
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--cyan);"></span>چند ساعت و تایم‌زون مستقل</strong>
+          <p>با <code class="inline">Add New Clock</code> چند ساعت همزمان بسازید و برای هرکدام تایم‌زون و نام شهر بگذارید.</p>
+        </div>
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--amber);"></span>سایز و شفافیت دلخواه</strong>
+          <p>اندازه را بین ۱۶۰ تا ۳۴۰ پیکسل و شفافیت را بین ۵۰٪ تا ۱۰۰٪ تنظیم کنید.</p>
+        </div>
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--green);"></span>حرکت روان یا کم‌مصرف</strong>
+          <p>گزینه <code class="inline">Smooth Second Hand</code> حرکت ۶۰ فریم نرم یا تیک‌تاک ثانیه‌ای را کنترل می‌کند.</p>
+        </div>
+        <div class="feat-item">
+          <strong><span class="feat-dot" style="background: var(--rose);"></span>ذخیره دائمی تنظیمات</strong>
+          <p>تمام تغییرات بلافاصله ذخیره می‌شوند و با بستن یا باز کردن دوباره برنامه حفظ می‌مانند.</p>
+        </div>
+      </div>
+
+      <div class="tip-bar">
+        <span>💡</span>
+        <span>برای تمام‌صفحه کردن پنجره برنامه، کلید <code class="inline">F11</code> را بزنید و با <code class="inline">Lock Position</code> جای ساعت‌ها را قفل کنید.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function copyCmd(btn) {
+      const text = document.getElementById('edge-cmd').textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'کپی شد ✓';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>

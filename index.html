@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Analog Clock Widgets</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle Windows 11 style backdrop for previewing Glassmorphism & widgets -->
+  <div id="desktop-stage" class="desktop-stage">
+    <div class="hint-bar" id="hint-bar">
+      <span>Right-click any clock to customize Theme, Colors, Time Zone, Size &amp; Add Clocks</span>
+      <button id="add-clock-btn" type="button">+ Add Clock</button>
+    </div>
+  </div>
+
+  <!-- Custom Right-Click Context Menu -->
+  <div id="context-menu" class="context-menu hidden" role="menu"></div>
+
+  <!-- Time Zone & Label Picker Modal -->
+  <div id="tz-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Time Zone &amp; Clock Label</h3>
+      <label class="field-label" for="tz-label-input">Clock Label (optional, e.g. TEHRAN, NYC)</label>
+      <input id="tz-label-input" class="field-input" type="text" maxlength="16" placeholder="Leave empty for none" />
+
+      <label class="field-label" for="tz-search-input">Search Time Zone</label>
+      <input id="tz-search-input" class="field-input" type="text" placeholder="Search city or region (e.g. Tehran, London, Tokyo)..." />
+
+      <div id="tz-list" class="tz-list"></div>
+
+      <div class="modal-actions">
+        <button id="tz-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="tz-apply-btn" class="btn btn-primary" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

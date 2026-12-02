@@ -1,0 +1,413 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 48%, #020617 100%);
+  color: #f8fafc;
+}
+
+.desktop-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+html:has(body.widget-mode),
+body.widget-mode {
+  background: transparent !important;
+}
+body.widget-mode .hint-bar {
+  display: none !important;
+}
+body.widget-mode .clock-widget {
+  position: relative !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 6% !important;
+}
+
+.hint-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12.5px;
+  color: #cbd5e1;
+  z-index: 10;
+}
+
+.hint-bar button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: none;
+  background: #0284c7;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+.hint-bar button:hover {
+  background: #0ea5e9;
+}
+
+/* ================= CLOCK WIDGET CONTAINER ================= */
+.clock-widget {
+  position: absolute;
+  padding: 16px;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.2s ease;
+}
+.clock-widget.locked {
+  cursor: default;
+}
+.clock-widget.dragging {
+  cursor: grabbing;
+  z-index: 50;
+}
+
+.dial {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.dial svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 1. GLASSMORPHISM */
+.theme-Glass .dial {
+  background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.24) 0%, rgba(160, 195, 255, 0.10) 45%, rgba(15, 23, 42, 0.50) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.28);
+}
+.theme-Glass .dial::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 58%);
+  pointer-events: none;
+}
+
+/* 2. MODERN NEON */
+.theme-Neon .dial {
+  background: radial-gradient(circle at 50% 45%, #11182c 0%, #070a14 100%);
+  border: 2.5px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    0 0 18px var(--accent-glow),
+    0 0 32px var(--neon-secondary-glow),
+    inset 0 0 16px rgba(0, 0, 0, 0.85);
+}
+.theme-Neon .dial::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  padding: 2.8px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--neon-secondary) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 5px var(--accent));
+  pointer-events: none;
+}
+
+/* 3. SWISS MINIMALIST LIGHT */
+.theme-SwissLight .dial {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%);
+  border: 2px solid #cbd5e1;
+  box-shadow:
+    0 14px 28px rgba(15, 23, 42, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(148, 163, 184, 0.25);
+}
+
+/* 4. TITANIUM CHRONOGRAPH */
+.theme-TitaniumChrono .dial {
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255,255,255,0.015) 0deg 2deg, rgba(0,0,0,0.03) 2deg 4deg),
+    radial-gradient(circle at 38% 32%, #2b2e36 0%, #14161b 65%, #090a0d 100%);
+  border: 3.5px solid transparent;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.58),
+    inset 0 0 12px rgba(0, 0, 0, 0.85);
+}
+.theme-TitaniumChrono .dial::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(from 25deg, #cbd5e1, #475569, #e2e8f0, #334155, #94a3b8, #1e293b, #cbd5e1);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 5. PASTEL CLAYMORPHISM (ROUND) */
+.theme-PastelClay .dial {
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f4f9 52%, #dbeafe 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    8px 12px 24px rgba(15, 23, 42, 0.28),
+    inset 4px 4px 10px rgba(255, 255, 255, 0.95),
+    inset -4px -4px 10px rgba(148, 163, 184, 0.28);
+}
+
+/* 6. CLASSIC LUXURY GOLD */
+.theme-ClassicLuxury .dial {
+  background: radial-gradient(circle at 35% 30%, #262930 0%, #14161b 65%, #0c0d10 100%);
+  border: 3px solid transparent;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.55),
+    inset 0 0 12px rgba(0, 0, 0, 0.85);
+}
+.theme-ClassicLuxury .dial::before {
+  content: "";
+  position: absolute;
+  inset: -3.5px;
+  border-radius: 50%;
+  padding: 3.5px;
+  background: conic-gradient(from 30deg, #f3d999, #9c7426, #e7c675, #785516, #f3d999);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 7. RETRO PILOT / EMERALD */
+.theme-RetroPilot .dial {
+  background: radial-gradient(circle at 50% 45%, #161b22 0%, #090c10 100%);
+  border: 2.5px solid #30363d;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.55),
+    inset 0 0 14px rgba(0, 0, 0, 0.85);
+}
+
+/* 8. MINIMAL FROSTED WHITE */
+.theme-MinimalFrosted .dial {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.78) 0%, rgba(241, 245, 249, 0.62) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 26px rgba(15, 23, 42, 0.20),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95);
+}
+
+/* ================= CONTEXT MENU ================= */
+.hidden {
+  display: none !important;
+}
+
+.context-menu {
+  position: fixed;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  font-size: 13px;
+  color: #f4f4f5;
+}
+
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.menu-item.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.menu-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-check {
+  width: 14px;
+  text-align: center;
+  color: #38bdf8;
+  font-weight: 700;
+}
+.menu-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+.menu-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.submenu {
+  position: absolute;
+  top: -6px;
+  left: 100%;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  display: none;
+  z-index: 1010;
+}
+.menu-item:hover > .submenu {
+  display: block;
+}
+.submenu.flip-left {
+  left: auto;
+  right: 100%;
+}
+
+/* ================= TIMEZONE MODAL ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+.modal-card {
+  width: 420px;
+  max-width: 92vw;
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+}
+.modal-card h3 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.field-label {
+  display: block;
+  font-size: 12px;
+  color: #a1a1aa;
+  margin-bottom: 4px;
+}
+.field-input {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #f4f4f5;
+  font-size: 13px;
+  outline: none;
+}
+.field-input:focus {
+  border-color: #38bdf8;
+}
+.tz-list {
+  height: 230px;
+  overflow-y: auto;
+  background: #111114;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 4px;
+}
+.tz-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.tz-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.tz-row.selected {
+  background: rgba(2, 132, 199, 0.35);
+  color: #fff;
+}
+.tz-time {
+  color: #38bdf8;
+  font-weight: 600;
+  font-size: 12px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary {
+  background: #27272a;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+}
+.btn-primary {
+  background: #0284c7;
+  color: #fff;
+}
