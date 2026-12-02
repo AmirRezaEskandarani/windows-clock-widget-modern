@@ -273,8 +273,12 @@ internal sealed class DesktopWidgetManager
             foreach (var form in _forms)
             {
                 if (form.IsDisposed || !form.IsHandleCreated) continue;
-                ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
-                SetWindowPos(form.Handle, IntPtr.Zero, 0, 0, 0, 0, flags);
+                if (form.WindowState == FormWindowState.Minimized)
+                {
+                    ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
+                }
+                var zOrder = form.Config.AlwaysOnTop ? new IntPtr(-1) : IntPtr.Zero;
+                SetWindowPos(form.Handle, zOrder, 0, 0, 0, 0, flags);
             }
         }
     }

@@ -779,6 +779,7 @@
   function removeClock(id) {
     if (clocks.length <= 1) return;
     clocks = clocks.filter(c => c.id !== id);
+    clockDomRefs.delete(id);
     const el = clockElements.get(id);
     if (el) {
       el.remove();
