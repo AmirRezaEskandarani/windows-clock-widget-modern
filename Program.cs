@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Web.WebView2.Core;
@@ -204,6 +205,23 @@ internal static class WidgetSettingsStore
 
 internal sealed class DesktopWidgetManager
 {
+    private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(uint eventMin, uint eventMax, IntPtr hmodWinEventProc, WinEventDelegate lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
     public ApplicationContext Context { get; } = new();
     private readonly WidgetAppSettings _settings;
     private readonly List<ClockWidgetForm> _forms = [];
@@ -211,6 +229,8 @@ internal sealed class DesktopWidgetManager
     private NotifyIcon? _trayIcon;
     private Icon? _appIcon;
     private string? _wwwDir;
+    private IntPtr _fgHook;
+    private WinEventDelegate? _fgDelegate;
 
     public int ClockCount => _forms.Count;
 
@@ -224,10 +244,38 @@ internal sealed class DesktopWidgetManager
         _appIcon = CreateClockIcon();
         EnsureExtractedAssets();
         InitTrayIcon();
+        InstallDesktopPinHook();
 
         foreach (var cfg in _settings.Clocks)
         {
             SpawnWidget(cfg);
+        }
+    }
+
+    /// <summary>
+    /// Keeps clock widgets visible above the desktop wallpaper when Win+D / Show Desktop is triggered.
+    /// </summary>
+    private void InstallDesktopPinHook()
+    {
+        _fgDelegate = OnForegroundChanged;
+        _fgHook = SetWinEventHook(0x0003, 0x0003, IntPtr.Zero, _fgDelegate, 0, 0, 0);
+    }
+
+    private void OnForegroundChanged(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        var sb = new StringBuilder(64);
+        if (GetClassName(hwnd, sb, sb.Capacity) == 0) return;
+        string cls = sb.ToString();
+        if (cls is "Progman" or "WorkerW")
+        {
+            const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+            foreach (var form in _forms)
+            {
+                if (form.IsDisposed || !form.IsHandleCreated) continue;
+                ShowWindow(form.Handle, 4); // SW_SHOWNOACTIVATE
+                SetWindowPos(form.Handle, IntPtr.Zero, 0, 0, 0, 0, flags);
+            }
         }
     }
 
@@ -286,6 +334,11 @@ internal sealed class DesktopWidgetManager
     public void ExitAll()
     {
         Save();
+        if (_fgHook != IntPtr.Zero)
+        {
+            UnhookWinEvent(_fgHook);
+            _fgHook = IntPtr.Zero;
+        }
         if (_trayIcon is not null)
         {
             _trayIcon.Visible = false;
@@ -441,6 +494,34 @@ internal sealed class ClockWidgetForm : Form
 
         ApplyBounds();
         Load += OnLoad;
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= 0x00000080; // WS_EX_TOOLWINDOW: excludes from Alt+Tab and prevents standard minimize
+            return cp;
+        }
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        const int wmSysCommand = 0x0112;
+        const int scMinimize = 0xF020;
+        const int wmSize = 0x0005;
+        const int sizeMinimized = 1;
+
+        if (m.Msg == wmSysCommand && ((m.WParam.ToInt64() & 0xFFF0) == scMinimize))
+        {
+            return;
+        }
+        base.WndProc(ref m);
+        if (m.Msg == wmSize && m.WParam == (IntPtr)sizeMinimized)
+        {
+            WindowState = FormWindowState.Normal;
+        }
     }
 
     protected override void OnHandleCreated(EventArgs e)

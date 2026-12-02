@@ -12,6 +12,7 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DefaultItemExcludes>$(DefaultItemExcludes);installer\**;publish\**;release\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
