@@ -548,6 +548,15 @@ internal sealed class ClockWidgetForm : Form
     [DllImport("dwmapi.dll")]
     private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateEllipticRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);
+
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
@@ -633,9 +642,40 @@ internal sealed class ClockWidgetForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        // Disable DWM non-client rendering/shadow so no square halo appears around the circular clock.
+        int ncPolicy = 1; // DWMNCRP_DISABLED
+        DwmSetWindowAttribute(Handle, 2 /* DWMWA_NCRENDERING_POLICY */, ref ncPolicy, sizeof(int));
         var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
         DwmExtendFrameIntoClientArea(Handle, ref margins);
+        UpdateCircularRegion();
     }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        UpdateCircularRegion();
+    }
+
+    /// <summary>
+    /// Clips the host window strictly to a circle matching the clock dial so no square box or corner halo is visible.
+    /// </summary>
+    private void UpdateCircularRegion()
+    {
+        if (!IsHandleCreated || Width <= 0 || Height <= 0) return;
+        IntPtr rgn = CreateEllipticRgn(0, 0, Width + 1, Height + 1);
+        if (rgn != IntPtr.Zero)
+        {
+            // SetWindowRgn takes ownership of rgn on success.
+            if (SetWindowRgn(Handle, rgn, true) == 0)
+            {
+                // Clean up only if SetWindowRgn failed.
+                DeleteObject(rgn);
+            }
+        }
+    }
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr hObject);
 
     protected override void OnPaintBackground(PaintEventArgs e)
     {
