@@ -746,6 +746,11 @@
       onClick: () => removeClock(cfg.id)
     }));
 
+    contextMenu.appendChild(createSep());
+    contextMenu.appendChild(createMenuItem('About (GitHub)', {
+      onClick: () => window.open('https://github.com/AmirRezaEskandarani/windows-clock-widget-modern', '_blank', 'noopener')
+    }));
+
     contextMenu.classList.remove('hidden');
     const rect = contextMenu.getBoundingClientRect();
     const menuX = Math.min(x, window.innerWidth - rect.width - 8);

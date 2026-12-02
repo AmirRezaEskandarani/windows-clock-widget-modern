@@ -843,10 +843,23 @@ internal sealed class ClockWidgetForm : Form
 
         menu.Items.Add(new ToolStripSeparator());
         AddToggle(menu, "Run at Windows Startup", WidgetSettingsStore.IsStartupEnabled(), WidgetSettingsStore.SetStartup);
+        menu.Items.Add("About (GitHub)", null, (_, _) => OpenGitHubPage());
         menu.Items.Add("Exit All", null, (_, _) => _manager.ExitAll());
 
         SetForegroundWindow(Handle);
         menu.Show(Cursor.Position);
+    }
+
+    private static void OpenGitHubPage()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://github.com/AmirRezaEskandarani/windows-clock-widget-modern")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch { }
     }
 
     private void OpenTzDialog()
