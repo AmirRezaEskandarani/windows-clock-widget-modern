@@ -20,6 +20,9 @@ internal static class Program
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     private const int SwRestore = 9;
@@ -566,6 +569,9 @@ internal sealed class ClockWidgetForm : Form
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr FindWindow(string lpClassName, string? lpWindowName);
 
@@ -593,6 +599,7 @@ internal sealed class ClockWidgetForm : Form
     private readonly WebView2 _webView;
     private ContextMenuStrip? _activeMenu;
     private bool _webReady;
+    private bool _menuOpen;
     public bool IsTemporarilyTopMost { get; set; }
     public WidgetClockConfig Config { get; }
 
@@ -616,6 +623,14 @@ internal sealed class ClockWidgetForm : Form
 
         ApplyBounds();
         Load += OnLoad;
+        Activated += (_, _) => KeepBehindAppsIfNeeded();
+    }
+
+    private void KeepBehindAppsIfNeeded()
+    {
+        if (Config.AlwaysOnTop || IsTemporarilyTopMost || _menuOpen || !IsHandleCreated) return;
+        const uint flags = 0x0001 | 0x0002 | 0x0010; // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+        SetWindowPos(Handle, new IntPtr(1), 0, 0, 0, 0, flags); // HWND_BOTTOM
     }
 
     protected override CreateParams CreateParams
@@ -718,6 +733,7 @@ internal sealed class ClockWidgetForm : Form
             else if (type == "moveEnd")
             {
                 ClampToScreen();
+                KeepBehindAppsIfNeeded();
                 _manager.Save();
             }
             else if (type == "menu")
@@ -969,6 +985,8 @@ internal sealed class ClockWidgetForm : Form
         menu.Items.Add("About (GitHub)", null, (_, _) => OpenGitHubPage());
         menu.Items.Add("Exit All", null, (_, _) => _manager.ExitAll());
 
+        _menuOpen = true;
+        menu.Closed += (_, _) => _menuOpen = false;
         SetForegroundWindow(Handle);
         menu.Show(Cursor.Position);
     }
