@@ -20,9 +20,6 @@ internal static class Program
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
-
-    [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     private const int SwRestore = 9;
@@ -626,6 +623,9 @@ internal sealed class ClockWidgetForm : Form
         Activated += (_, _) => KeepBehindAppsIfNeeded();
     }
 
+    /// <summary>
+    /// Keeps the widget behind normal application windows after being clicked or dragged.
+    /// </summary>
     private void KeepBehindAppsIfNeeded()
     {
         if (Config.AlwaysOnTop || IsTemporarilyTopMost || _menuOpen || !IsHandleCreated) return;
