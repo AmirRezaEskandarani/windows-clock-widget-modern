@@ -328,38 +328,31 @@ internal sealed class DesktopWidgetManager
 
             if (form.Config.AlwaysOnTop)
             {
+                form.IsTemporarilyTopMost = false;
                 SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, flags); // HWND_TOPMOST
             }
             else if (desktopActive)
             {
-                // Temporarily keep widget above desktop wallpaper while Show Desktop is active.
-                SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, flags); // HWND_TOPMOST
+                // Keep widget visible while Show Desktop is active (no visible app windows).
+                if (!form.IsTemporarilyTopMost)
+                {
+                    form.IsTemporarilyTopMost = true;
+                    SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, flags); // HWND_TOPMOST
+                }
             }
-            else
+            else if (form.IsTemporarilyTopMost)
             {
-                // Drop below normal app windows when any app is open/active.
+                // An app just opened or restored: drop the widget behind all normal windows.
+                form.IsTemporarilyTopMost = false;
                 SetWindowPos(form.Handle, new IntPtr(-2), 0, 0, 0, 0, flags); // HWND_NOTOPMOST
+                SetWindowPos(form.Handle, new IntPtr(1), 0, 0, 0, 0, flags);  // HWND_BOTTOM
             }
         }
     }
 
     private bool IsDesktopShowing()
     {
-        var fg = GetForegroundWindow();
-        if (fg != IntPtr.Zero)
-        {
-            var sb = new StringBuilder(64);
-            if (GetClassName(fg, sb, sb.Capacity) > 0)
-            {
-                string fgClass = sb.ToString();
-                if (fgClass is "Progman" or "WorkerW")
-                {
-                    return true;
-                }
-            }
-        }
-
-        // Check if any normal, non-minimized, non-cloaked app window is currently visible.
+        // Only treat Show Desktop as active when no normal, non-minimized, non-cloaked app window is visible.
         bool anyAppVisible = false;
         var ourHandles = _forms.Select(f => f.IsHandleCreated ? f.Handle : IntPtr.Zero).ToHashSet();
 
@@ -600,6 +593,7 @@ internal sealed class ClockWidgetForm : Form
     private readonly WebView2 _webView;
     private ContextMenuStrip? _activeMenu;
     private bool _webReady;
+    public bool IsTemporarilyTopMost { get; set; }
     public WidgetClockConfig Config { get; }
 
     public ClockWidgetForm(WidgetClockConfig config, DesktopWidgetManager manager)
