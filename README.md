@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🕰️ Windows 11 Analog Clock Widgets
+# 🕰️ Windows 10 / 11 Analog Clock Widgets
 
-**Lightweight, high-DPI floating analog clock desktop widgets for Windows 11**  
+**Lightweight, high-DPI floating analog clock desktop widgets for Windows 10 & 11**  
 Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparent DWM host.
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](https://github.com/AmirRezaEskandarani/windows-clock-widget-modern)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](https://github.com/AmirRezaEskandarani/windows-clock-widget-modern)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![WebView2](https://img.shields.io/badge/Renderer-Edge%20WebView2-0078D7?style=flat-square)](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
@@ -80,7 +80,7 @@ Open `index.html` in Microsoft Edge or Google Chrome for an instant browser canv
 
 **Prerequisites:**
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Microsoft Edge WebView2 Runtime (pre-installed on Windows 11)
+- Microsoft Edge WebView2 Runtime (pre-installed on Windows 11; supported on Windows 10 1809+)
 
 ```powershell
 git clone https://github.com/AmirRezaEskandarani/windows-clock-widget-modern.git
