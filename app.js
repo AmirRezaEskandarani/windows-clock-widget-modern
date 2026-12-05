@@ -301,19 +301,27 @@
       ? '#F3D999'
       : (customIsLight ? '#1E293B' : '#E2E8F0');
     const secColor = accent;
+    const handOutline = customIsLight ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.32)';
+    const spineHighlight = customIsLight ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.55)';
 
-    // Pure vector paths (no SVG feDropShadow filter) for razor-sharp edges during rotation.
-    out += `<path class="hand-h" d="M 97.6,109 C 97.4,104 98.1,54 98.6,49 L 100,43.5 L 101.4,49 C 101.9,54 102.6,104 102.4,109 Z" fill="${hourFill}" />`;
-    out += `<path class="hand-m" d="M 98.3,111 C 98.2,105 98.8,31 99.1,26 L 100,20 L 100.9,26 C 101.2,31 101.8,105 101.7,111 Z" fill="${minFill}" />`;
+    // Crisp multi-faceted vector watch hands with subtle edge separation (zero rasterized blur).
+    out += `<g class="hand-h">
+      <path d="M 96.7,110 L 97.8,50 L 100,43 L 102.2,50 L 103.3,110 Z" fill="${hourFill}" stroke="${handOutline}" stroke-width="0.6" stroke-linejoin="round" />
+      <line x1="100" y1="92" x2="100" y2="52" stroke="${spineHighlight}" stroke-width="1.1" stroke-linecap="round" />
+    </g>`;
+    out += `<g class="hand-m">
+      <path d="M 97.6,112 L 98.6,27 L 100,19.5 L 101.4,27 L 102.4,112 Z" fill="${minFill}" stroke="${handOutline}" stroke-width="0.55" stroke-linejoin="round" />
+      <line x1="100" y1="92" x2="100" y2="30" stroke="${spineHighlight}" stroke-width="0.9" stroke-linecap="round" />
+    </g>`;
 
     if (theme !== 'TitaniumChrono') {
       out += `<g class="hand-s">
-        <path d="M 99.2,118 L 99.6,19 L 100,14.5 L 100.4,19 L 100.8,118 Z" fill="${secColor}" />
+        <path d="M 99.0,119 L 99.55,19 L 100,14 L 100.45,19 L 101.0,119 Z" fill="${secColor}" />
         ${theme === 'SwissLight' ? `<circle cx="100" cy="30" r="4.6" fill="${secColor}" />` : ''}
       </g>`;
     }
 
-    out += `<circle cx="100" cy="100" r="4.6" fill="${secColor}" />`;
+    out += `<circle cx="100" cy="100" r="4.8" fill="${secColor}" stroke="${handOutline}" stroke-width="0.6" />`;
     out += `<circle cx="100" cy="100" r="2.0" fill="${primaryInk}" />`;
 
     return out;

@@ -127,6 +127,11 @@ body.widget-mode .theme-Neon .dial::before {
   height: 100%;
   display: block;
   overflow: visible;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+.hand-h, .hand-m, .hand-s, .sub-sec {
+  will-change: transform;
 }
 
 /* 1. GLASSMORPHISM */
