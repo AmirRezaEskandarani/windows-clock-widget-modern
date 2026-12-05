@@ -12,7 +12,7 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
 
 <br /><br />
 
-![Windows 11 Analog Clock Themes](assets/themes-preview.webp)
+![Windows 11 Analog Clock Themes](assets/themes-preview-v2.webp)
 
 </div>
 
@@ -106,7 +106,7 @@ windows-clock-widget-modern/
 │       └── release.yml                 # Automated GitHub Actions build & release
 ├── assets/
 │   ├── app.ico                         # Multi-resolution application icon
-│   └── themes-preview.webp             # 8-theme visual showcase
+│   └── themes-preview-v2.webp          # 8-theme visual showcase
 ├── fonts/
 │   └── Vazirmatn.woff2                 # Offline font for guide.html
 ├── installer/
