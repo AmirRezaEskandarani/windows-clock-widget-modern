@@ -857,7 +857,7 @@ internal sealed class ClockWidgetForm : Form
         }
         menu.Items.Add(themeMenu);
 
-        var accentMenu = new ToolStripMenuItem("Accent Color");
+        var accentMenu = new ToolStripMenuItem("Second Hand Color");
         foreach (var opt in WidgetClockConfig.AccentPalette)
         {
             var item = new ToolStripMenuItem(opt.Name, MakeSwatch(opt.Hex))

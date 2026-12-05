@@ -290,31 +290,31 @@
         const a = (j * 30) * Math.PI / 180;
         out += `<line x1="${100 + 18.5 * Math.sin(a)}" y1="${142 - 18.5 * Math.cos(a)}" x2="${100 + 22 * Math.sin(a)}" y2="${142 - 22 * Math.cos(a)}" stroke="#94A3B8" stroke-width="${j % 3 === 0 ? 1.2 : 0.7}" stroke-linecap="round" />`;
       }
-      out += `<path class="sub-sec" d="M 99.1,147 L 99.6,122 L 100,119.5 L 100.4,122 L 100.9,147 Z" fill="${accent}" />`;
-      out += `<circle cx="100" cy="142" r="2.8" fill="${accent}" />`;
+      const secColor = accent;
+      out += `<path class="sub-sec" d="M 99.3,147 L 99.65,121 L 100,118.5 L 100.35,121 L 100.7,147 Z" fill="${secColor}" />`;
+      out += `<circle cx="100" cy="142" r="2.8" fill="${secColor}" />`;
     }
 
+    // Keep hour and minute hands in the same cohesive tone per dial; only the second hand uses the user's chosen color.
     const hourFill = primaryInk;
-    const minFill = (theme === 'Neon' || theme === 'TitaniumChrono' || theme === 'PastelClay' || theme === 'RetroPilot')
-      ? accent
-      : (theme === 'ClassicLuxury' ? '#F3D999' : (customIsLight ? '#1E293B' : '#E2E8F0'));
-    const secColor = (theme === 'Neon' || theme === 'PastelClay')
-      ? (accent.toUpperCase() === '#F43F5E' ? '#38BDF8' : '#F43F5E')
-      : (theme === 'ClassicLuxury' ? '#F97316' : accent);
+    const minFill = theme === 'ClassicLuxury'
+      ? '#F3D999'
+      : (customIsLight ? '#1E293B' : '#E2E8F0');
+    const secColor = accent;
 
-    out += `<path class="hand-h" d="M 96.8,109 L 97.9,50 L 100,44.5 L 102.1,50 L 103.2,109 Z" fill="${hourFill}" filter="url(#handShadow-${cfg.id})" />`;
-    out += `<path class="hand-m" d="M 97.8,111 L 98.7,27 L 100,21 L 101.3,27 L 102.2,111 Z" fill="${minFill}" filter="url(#handShadow-${cfg.id})" />`;
+    // Pure vector paths (no SVG feDropShadow filter) for razor-sharp edges during rotation.
+    out += `<path class="hand-h" d="M 97.6,109 C 97.4,104 98.1,54 98.6,49 L 100,43.5 L 101.4,49 C 101.9,54 102.6,104 102.4,109 Z" fill="${hourFill}" />`;
+    out += `<path class="hand-m" d="M 98.3,111 C 98.2,105 98.8,31 99.1,26 L 100,20 L 100.9,26 C 101.2,31 101.8,105 101.7,111 Z" fill="${minFill}" />`;
 
     if (theme !== 'TitaniumChrono') {
-      const secFilter = (theme === 'Glass' || theme === 'Neon') ? `filter="url(#secGlow-${cfg.id})"` : '';
-      out += `<g class="hand-s" ${secFilter}>
-        <path d="M 99.0,117 L 99.5,20 L 100,15.5 L 100.5,20 L 101.0,117 Z" fill="${secColor}" />
-        ${theme === 'SwissLight' ? `<circle cx="100" cy="30" r="4.8" fill="${secColor}" />` : ''}
+      out += `<g class="hand-s">
+        <path d="M 99.2,118 L 99.6,19 L 100,14.5 L 100.4,19 L 100.8,118 Z" fill="${secColor}" />
+        ${theme === 'SwissLight' ? `<circle cx="100" cy="30" r="4.6" fill="${secColor}" />` : ''}
       </g>`;
     }
 
-    out += `<circle cx="100" cy="100" r="4.8" fill="${theme === 'SwissLight' ? secColor : (theme === 'PastelClay' ? primaryInk : secColor)}" filter="url(#handShadow-${cfg.id})" />`;
-    out += `<circle cx="100" cy="100" r="2.1" fill="${theme === 'PastelClay' ? secColor : primaryInk}" />`;
+    out += `<circle cx="100" cy="100" r="4.6" fill="${secColor}" />`;
+    out += `<circle cx="100" cy="100" r="2.0" fill="${primaryInk}" />`;
 
     return out;
   }
@@ -324,7 +324,7 @@
     if (!el) {
       el = document.createElement('div');
       el.className = 'clock-widget';
-      el.innerHTML = `<div class="dial"><svg viewBox="0 0 200 200"></svg></div>`;
+      el.innerHTML = `<div class="dial"><svg viewBox="0 0 200 200" shape-rendering="geometricPrecision"></svg></div>`;
       attachWidgetEvents(el, cfg.id);
       stage.appendChild(el);
       clockElements.set(cfg.id, el);
@@ -619,8 +619,8 @@
       }))
     }));
 
-    // Accent Color
-    contextMenu.appendChild(createMenuItem('Accent Color', {
+    // Second Hand Color
+    contextMenu.appendChild(createMenuItem('Second Hand Color', {
       submenuItems: ACCENT_PALETTE.map(p => createMenuItem(p.name, {
         checked: cfg.accent.toUpperCase() === p.hex.toUpperCase(),
         swatch: p.hex,
