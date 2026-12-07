@@ -2,8 +2,8 @@
 
 # 🕰️ Windows 10 / 11 Analog Clock Widgets
 
-**Lightweight, high-DPI floating analog clock desktop widgets for Windows 10 & 11**  
-Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparent DWM host.
+**Free, lightweight floating analog clock desktop widget for Windows 10 & Windows 11**  
+A transparent, customizable desktop clock built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** DWM host — featuring 8 themes, multi-timezone support, and zero bloat.
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)](https://github.com/AmirRezaEskandarani/windows-clock-widget-modern)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
