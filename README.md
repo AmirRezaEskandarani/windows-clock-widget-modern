@@ -129,6 +129,13 @@ windows-clock-widget-modern/
 
 ---
 
+## ⭐ Support & Contributing
+
+If you like this project or find it useful on your Windows desktop, please consider **giving it a Star ⭐** or **Forking 🍴** it on GitHub — it helps others discover the project!  
+Contributions, theme ideas, and pull requests are always welcome.
+
+---
+
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
