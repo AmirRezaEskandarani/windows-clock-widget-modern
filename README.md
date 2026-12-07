@@ -9,8 +9,13 @@ Built with **HTML5 / CSS3 / SVG** and a minimal **.NET 8 + WebView2** transparen
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![WebView2](https://img.shields.io/badge/Renderer-Edge%20WebView2-0078D7?style=flat-square)](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
+[![Download Latest](https://img.shields.io/github/v/release/AmirRezaEskandarani/windows-clock-widget-modern?label=Download%20Latest&color=0284C7&style=flat-square)](https://github.com/AmirRezaEskandarani/windows-clock-widget-modern/releases/latest)
 
-<br /><br />
+<p>
+  <a href="https://github.com/AmirRezaEskandarani/windows-clock-widget-modern/releases/latest/download/ModernClockWidget-Setup.exe"><strong>⬇️ Download Installer (Setup.exe)</strong></a>
+  &nbsp;&nbsp;•&nbsp;&nbsp;
+  <a href="https://github.com/AmirRezaEskandarani/windows-clock-widget-modern/releases/latest/download/ModernClockWidget.exe"><strong>📦 Download Portable (.exe)</strong></a>
+</p>
 
 ![Windows 11 Analog Clock Themes](assets/themes-preview-v2.webp)
 
