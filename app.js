@@ -368,7 +368,9 @@
       sub: svgEl.querySelector('.sub-sec'),
       dt: svgEl.querySelector('.date-txt'),
       lastDay: '',
-      lastSec: -1
+      lastSec: -1,
+      lastEpochSec: -1,
+      cachedParts: null
     });
   }
 
@@ -500,15 +502,23 @@
   }
 
   function updateAllClocks() {
-    const now = new Date();
-    const ms = now.getMilliseconds();
+    const nowMs = Date.now();
+    const epochSec = Math.floor(nowMs / 1000);
+    const ms = nowMs % 1000;
+    let nowDate = null;
 
     for (let i = 0; i < clocks.length; i++) {
       const cfg = clocks[i];
       const refs = clockDomRefs.get(cfg.id);
       if (!refs) continue;
 
-      const t = getTimeParts(now, cfg.timeZone);
+      if (refs.lastEpochSec !== epochSec || !refs.cachedParts) {
+        if (!nowDate) nowDate = new Date(nowMs);
+        refs.cachedParts = getTimeParts(nowDate, cfg.timeZone);
+        refs.lastEpochSec = epochSec;
+      }
+
+      const t = refs.cachedParts;
       if (!cfg.smoothSeconds && t.s === refs.lastSec) continue;
       refs.lastSec = t.s;
 

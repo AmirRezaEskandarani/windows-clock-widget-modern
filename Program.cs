@@ -268,6 +268,7 @@ internal sealed class DesktopWidgetManager
     private IntPtr _fgHook;
     private WinEventDelegate? _fgDelegate;
     private System.Windows.Forms.Timer? _desktopGuardTimer;
+    private readonly StringBuilder _classBuf = new(64);
 
     public int ClockCount => _forms.Count;
 
@@ -295,17 +296,17 @@ internal sealed class DesktopWidgetManager
     private void InstallDesktopPinHook()
     {
         _fgDelegate = OnWinEvent;
-        _fgHook = SetWinEventHook(0x0003, 0x0016, IntPtr.Zero, _fgDelegate, 0, 0, 0);
+        _fgHook = SetWinEventHook(0x0003, 0x0017, IntPtr.Zero, _fgDelegate, 0, 0, 0);
 
-        // Lightweight guard timer: if Show Desktop raises Progman/WorkerW above a clock, restore it above the desktop.
-        _desktopGuardTimer = new System.Windows.Forms.Timer { Interval = 200 };
+        // Low-frequency fallback guard (1s); instant transitions are handled by SetWinEventHook.
+        _desktopGuardTimer = new System.Windows.Forms.Timer { Interval = 1000 };
         _desktopGuardTimer.Tick += (_, _) => EnsureAboveDesktop();
         _desktopGuardTimer.Start();
     }
 
     private void OnWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
     {
-        if (eventType is 0x0003 or 0x0016)
+        if (eventType is 0x0003 or 0x0016 or 0x0017)
         {
             EnsureAboveDesktop();
         }
@@ -354,11 +355,13 @@ internal sealed class DesktopWidgetManager
     {
         // Only treat Show Desktop as active when no normal, non-minimized, non-cloaked app window is visible.
         bool anyAppVisible = false;
-        var ourHandles = _forms.Select(f => f.IsHandleCreated ? f.Handle : IntPtr.Zero).ToHashSet();
 
         EnumWindows((hWnd, _) =>
         {
-            if (ourHandles.Contains(hWnd)) return true;
+            for (int i = 0; i < _forms.Count; i++)
+            {
+                if (_forms[i].IsHandleCreated && _forms[i].Handle == hWnd) return true;
+            }
             if (!IsWindowVisible(hWnd) || IsIconic(hWnd)) return true;
 
             long exStyle = GetWindowLongPtr(hWnd, -20).ToInt64(); // GWL_EXSTYLE
@@ -369,10 +372,10 @@ internal sealed class DesktopWidgetManager
                 return true;
             }
 
-            var sb = new StringBuilder(64);
-            if (GetClassName(hWnd, sb, sb.Capacity) > 0)
+            _classBuf.Clear();
+            if (GetClassName(hWnd, _classBuf, _classBuf.Capacity) > 0)
             {
-                string cls = sb.ToString();
+                string cls = _classBuf.ToString();
                 if (cls is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow")
                 {
                     return true;
